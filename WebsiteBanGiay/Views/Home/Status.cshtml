@@ -1,0 +1,24 @@
+@model int
+@{
+    var title = Model switch
+    {
+        400 => "Yêu cầu không hợp lệ",
+        403 => "Bạn không có quyền truy cập trang này",
+        404 => "Không tìm thấy trang",
+        413 => "Tệp tải lên quá lớn",
+        429 => "Bạn đã thao tác quá nhiều lần",
+        _ => "Đã xảy ra lỗi"
+    };
+    ViewData["Title"] = title;
+}
+<div class="container content-section">
+    <div class="empty-state">
+        <p class="eyebrow">@Model</p>
+        <h1>@title</h1>
+        @if (Model == 429)
+        {
+            <p>Vui lòng đợi vài phút rồi thử lại.</p>
+        }
+        <a class="btn btn-brand mt-2" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+    </div>
+</div>

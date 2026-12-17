@@ -1,0 +1,17 @@
+@model Order
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.OrderId}";
+}
+<div class="page-band"><div class="container"><h1>@ViewData["Title"]</h1></div></div>
+<div class="container content-section">
+    <partial name="_OrderDetails" model="Model" />
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+        <a class="text-link" asp-action="History">Quay lại lịch sử đơn</a>
+        @if (Model.Status == OrderStatus.Pending)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.OrderId" method="post" data-confirm="Bạn muốn hủy đơn hàng này?">
+                <button class="btn btn-outline-danger" type="submit">Hủy đơn hàng</button>
+            </form>
+        }
+    </div>
+</div>

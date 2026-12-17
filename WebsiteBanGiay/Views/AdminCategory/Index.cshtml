@@ -1,0 +1,33 @@
+@model IReadOnlyList<Category>
+@{
+    ViewData["Title"] = "Danh mục";
+}
+<div class="admin-title section-heading">
+    <div><h1>Danh mục</h1></div>
+    <a class="btn btn-brand" asp-action="Create">Thêm danh mục</a>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="empty-state">Chưa có danh mục.</div>
+}
+else
+{
+    <div class="table-panel table-responsive" role="region" tabindex="0" aria-label="@ViewData["Title"]">
+        <table class="table responsive-table align-middle mb-0" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tên danh mục</th><th scope="col" role="columnheader">Mô tả</th><th scope="col" role="columnheader">Hiển thị</th><th scope="col" role="columnheader">Thao tác</th></tr></thead>
+            <tbody role="rowgroup">
+            @foreach (var category in Model)
+            {
+                <tr role="row"><th scope="row" role="rowheader" class="table-primary-cell">@category.CategoryName</th><td role="cell" class="table-wide-cell"><span class="table-cell-label" aria-hidden="true">Mô tả</span>@category.Description</td>
+                    <td role="cell"><span class="table-cell-label" aria-hidden="true">Hiển thị</span>@(category.IsActive ? "Đang hiển thị" : "Đã ẩn")</td>
+                    <td role="cell" class="table-actions"><div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-dark" asp-action="Edit" asp-route-id="@category.CategoryId">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@category.CategoryId" method="post" data-confirm="Xóa danh mục này? Danh mục đang có sản phẩm sẽ được ẩn.">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                        </form>
+                    </div></td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

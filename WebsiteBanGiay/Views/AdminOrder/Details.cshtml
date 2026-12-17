@@ -1,0 +1,25 @@
+@model Order
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.OrderId}";
+    var next = OrderStatus.Next(Model.Status);
+}
+<div class="admin-title section-heading">
+    <div><h1>@ViewData["Title"]</h1></div>
+    <a class="text-link" asp-action="Index">Quay lại đơn hàng</a>
+</div>
+<partial name="_OrderDetails" model="Model" />
+@if (next.Count > 0)
+{
+    <form asp-action="UpdateStatus" asp-route-id="@Model.OrderId" method="post" class="form-panel editor-panel mt-4">
+        <label class="form-label" for="status">Chuyển trạng thái</label>
+        <div class="d-flex flex-wrap gap-2">
+            <select class="form-select w-auto" id="status" name="status">
+                @foreach (var status in next)
+                {
+                    <option value="@status">@OrderStatus.Label(status)</option>
+                }
+            </select>
+            <button class="btn btn-brand" type="submit">Lưu trạng thái</button>
+        </div>
+    </form>
+}

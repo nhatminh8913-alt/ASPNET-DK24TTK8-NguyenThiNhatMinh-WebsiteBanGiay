@@ -1,0 +1,29 @@
+@model PageInfo
+@{
+    var filter = Context.Request.Query
+        .Where(pair => !pair.Key.Equals("page", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(pair => pair.Key, pair => pair.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    var first = Math.Max(1, Model.Page - 2);
+    var last = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4" aria-label="Phân trang">
+        <ul class="pagination flex-wrap">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="filter" asp-route-page="@(Model.Page - 1)">Trước</a></li>
+            }
+            @for (var i = first; i <= last; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="filter" asp-route-page="@i" aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+                </li>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="filter" asp-route-page="@(Model.Page + 1)">Sau</a></li>
+            }
+        </ul>
+    </nav>
+}

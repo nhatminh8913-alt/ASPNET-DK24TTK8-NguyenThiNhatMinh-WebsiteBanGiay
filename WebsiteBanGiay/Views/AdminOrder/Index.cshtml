@@ -1,0 +1,43 @@
+@model AdminOrderList
+@{
+    ViewData["Title"] = "Đơn hàng";
+}
+<div class="admin-title"><h1>Đơn hàng</h1></div>
+<form asp-action="Index" method="get" class="filter-bar row g-3 align-items-end">
+    <div class="col-md-5"><label for="q" class="form-label">Mã đơn, tên hoặc số điện thoại người nhận</label><input class="form-control" type="search" id="q" name="q" value="@Model.Q" /></div>
+    <div class="col-md-4">
+        <label for="status" class="form-label">Trạng thái</label>
+        <select class="form-select" id="status" name="status">
+            <option value="">Tất cả</option>
+            @foreach (var status in OrderStatus.All)
+            {
+                <option value="@status" selected="@(Model.Status == status)">@OrderStatus.Label(status)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-brand" type="submit">Lọc đơn hàng</button></div>
+</form>
+<p class="result-count">@Model.Paging.TotalItems đơn hàng</p>
+@if (Model.Orders.Count == 0)
+{
+    <div class="empty-state">Không tìm thấy đơn hàng phù hợp.</div>
+}
+else
+{
+    <div class="table-panel table-responsive" role="region" tabindex="0" aria-label="@ViewData["Title"]">
+        <table class="table responsive-table align-middle mb-0" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Mã đơn</th><th scope="col" role="columnheader">Ngày đặt</th><th scope="col" role="columnheader">Người nhận</th><th scope="col" role="columnheader">Tổng tiền</th><th scope="col" role="columnheader">Trạng thái</th><th scope="col" role="columnheader">Chi tiết</th></tr></thead>
+            <tbody role="rowgroup">
+            @foreach (var order in Model.Orders)
+            {
+                <tr role="row"><th scope="row" role="rowheader" class="table-primary-cell">#@order.OrderId</th><td role="cell"><span class="table-cell-label" aria-hidden="true">Ngày đặt</span>@ShopText.Date(order.OrderDate)</td>
+                    <td role="cell" class="table-wide-cell"><span class="table-cell-label" aria-hidden="true">Người nhận</span>@order.ReceiverName<div class="subtle">@order.ReceiverPhone</div></td>
+                    <td role="cell"><span class="table-cell-label" aria-hidden="true">Tổng tiền</span>@ShopText.Money(order.TotalAmount)</td>
+                    <td role="cell"><partial name="_OrderStatus" model="order.Status" /></td>
+                    <td role="cell" class="table-actions"><a class="text-link text-nowrap" asp-action="Details" asp-route-id="@order.OrderId">Xem đơn</a></td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pagination" model="Model.Paging" />
+}

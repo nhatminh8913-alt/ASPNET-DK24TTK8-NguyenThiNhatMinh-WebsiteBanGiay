@@ -1,0 +1,64 @@
+@model HomeModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+<div class="container home-hero-wrap">
+    <section class="shop-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <h1 id="hero-title">Giày đúng gu<br />cho mỗi ngày<span>.</span></h1>
+            <p>Khám phá các mẫu giày dễ phối, từ sneaker đi phố đến giày thể thao cho buổi tập.</p>
+            <a class="btn btn-brand hero-cta" asp-controller="Product" asp-action="Index">
+                Khám phá cửa hàng <partial name="_Icon" model='"arrow"' />
+            </a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <img src="~/images/products/catalog/street-court-hero.png" alt="" width="800" height="800" fetchpriority="high" />
+        </div>
+    </section>
+</div>
+<div class="container storefront">
+    <section class="catalog-section" aria-labelledby="latest-title">
+        <div class="section-heading">
+            <h2 id="latest-title">Sản phẩm mới</h2>
+            <a class="text-link" asp-controller="Product" asp-action="Index">Xem tất cả <partial name="_Icon" model='"arrow"' /></a>
+        </div>
+        @if (Model.Categories.Count > 0)
+        {
+            <nav class="category-strip" aria-label="Danh mục sản phẩm">
+                <a asp-controller="Product" asp-action="Index">Tất cả</a>
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@category.CategoryId">@category.CategoryName</a>
+                }
+            </nav>
+        }
+        @if (Model.Latest.Count == 0)
+        {
+            <div class="empty-state">Cửa hàng đang cập nhật sản phẩm.</div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Latest)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </section>
+    @if (Model.Sale.Count > 0)
+    {
+        <section class="catalog-section" aria-labelledby="sale-title">
+            <div class="section-heading">
+                <h2 id="sale-title">Đang khuyến mãi</h2>
+                <a class="text-link" asp-controller="Product" asp-action="Index" asp-route-priceRange="sale">Xem khuyến mãi <partial name="_Icon" model='"arrow"' /></a>
+            </div>
+            <div class="product-grid">
+                @foreach (var product in Model.Sale)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        </section>
+    }
+</div>

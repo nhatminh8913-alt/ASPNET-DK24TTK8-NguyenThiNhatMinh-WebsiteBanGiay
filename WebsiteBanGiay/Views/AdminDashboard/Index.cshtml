@@ -1,0 +1,96 @@
+@using System.Globalization
+@model DashboardModel
+@{
+    ViewData["Title"] = "Tổng quan";
+    var yearRevenue = Model.Monthly.Sum(month => month.Revenue);
+    var currentMonth = DateTime.UtcNow.AddHours(7).Month;
+    var monthRevenue = Model.Monthly.FirstOrDefault(month => month.Month == currentMonth)?.Revenue ?? 0;
+    var highestQuantity = Model.BestSellers.Count > 0 ? Model.BestSellers[0].Quantity : 0;
+}
+<div class="admin-title section-heading">
+    <h1>Tổng quan</h1>
+    <a class="btn btn-outline-dark" asp-controller="AdminOrder" asp-action="Index">
+        Quản lý đơn hàng <partial name="_Icon" model='"arrow"' />
+    </a>
+</div>
+<section class="dashboard-grid" aria-label="Số đơn theo trạng thái">
+    @foreach (var status in OrderStatus.All)
+    {
+        <a class="metric" asp-controller="AdminOrder" asp-action="Index" asp-route-status="@status">
+            <partial name="_OrderStatus" model="status" />
+            <span class="metric-value">
+                <strong>@Model.Counts.GetValueOrDefault(status).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"))</strong>
+                <span class="metric-arrow"><partial name="_Icon" model='"arrow"' /></span>
+            </span>
+        </a>
+    }
+</section>
+
+<div class="dashboard-content">
+    <section class="dashboard-panel dashboard-sales" aria-labelledby="monthly-sales">
+        <div class="dashboard-revenue">
+            <span>Doanh thu từ đơn hoàn thành</span>
+            <strong>@ShopText.Money(Model.Revenue)</strong>
+            <span class="dashboard-period">Lũy kế</span>
+        </div>
+        <div class="dashboard-panel-body">
+            <div class="dashboard-period-heading">
+                <h2 id="monthly-sales">Doanh thu theo tháng</h2>
+                <div class="dashboard-month-picker">
+                    <label class="form-label mb-0" for="revenue-month">Chọn tháng</label>
+                    <select class="form-select" id="revenue-month">
+                        @foreach (var month in Model.Monthly)
+                        {
+                            <option value="@month.Month" data-revenue="@ShopText.Money(month.Revenue)" selected="@(month.Month == currentMonth)">
+                                Tháng @month.Month
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <dl class="dashboard-amounts">
+                <div>
+                    <dt>Doanh thu tháng đã chọn</dt>
+                    <dd><output id="revenue-amount" for="revenue-month" aria-live="polite">@ShopText.Money(monthRevenue)</output></dd>
+                </div>
+                <div>
+                    <dt>Tổng doanh thu năm @Model.Year</dt>
+                    <dd>@ShopText.Money(yearRevenue)</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="dashboard-panel dashboard-panel-body" aria-labelledby="best-sellers">
+        <div class="dashboard-panel-heading">
+            <h2 id="best-sellers">Sản phẩm bán chạy</h2>
+        </div>
+        @if (Model.BestSellers.Count == 0)
+        {
+            <div class="empty-state dashboard-empty">
+                <partial name="_Icon" model='"shoe"' />
+                <p>Chưa có sản phẩm trong đơn hoàn thành.</p>
+            </div>
+        }
+        else
+        {
+            <ol class="dashboard-sellers">
+                @foreach (var product in Model.BestSellers)
+                {
+                    var share = highestQuantity > 0 ? (decimal)product.Quantity / highestQuantity * 100 : 0;
+                    <li>
+                        <div class="dashboard-seller-item">
+                            <div class="dashboard-seller-line">
+                                <strong>@product.Name</strong>
+                                <span>@product.Quantity.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) đôi</span>
+                            </div>
+                            <span class="dashboard-seller-track" aria-hidden="true">
+                                <span style="--bar-width: @(share.ToString("0.###", CultureInfo.InvariantCulture))%"></span>
+                            </span>
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+</div>

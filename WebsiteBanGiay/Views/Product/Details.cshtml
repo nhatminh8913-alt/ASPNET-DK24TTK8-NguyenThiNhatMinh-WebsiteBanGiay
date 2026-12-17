@@ -1,0 +1,63 @@
+@model ProductDetailsModel
+@{
+    var product = Model.Product;
+    ViewData["Title"] = product.ProductName;
+}
+<div class="container content-section">
+    <nav class="shop-breadcrumb" aria-label="Đường dẫn">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a><span aria-hidden="true">/</span>
+        <a asp-action="Index" asp-route-categoryId="@product.CategoryId">@product.Category.CategoryName</a><span aria-hidden="true">/</span>
+        <span aria-current="page">@product.ProductName</span>
+    </nav>
+    <article class="product-detail">
+        <div class="detail-photo">
+            <img src="@Url.Content(ProductImages.ContentPath(product.ImageUrl))" alt="@product.ProductName" width="640" height="500" />
+        </div>
+        <div class="detail-copy">
+            @if (!string.IsNullOrWhiteSpace(product.Brand))
+            {
+                <p class="eyebrow">@product.Brand</p>
+            }
+            <h1>@product.ProductName</h1>
+            <partial name="_Price" model="product" />
+            @if (!string.IsNullOrWhiteSpace(product.Description))
+            {
+                <p class="detail-description">@product.Description</p>
+            }
+            @if (product.Sizes.Count > 0)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="add-form">
+                    <input type="hidden" name="productId" value="@product.ProductId" />
+                    <div><label class="form-label" for="size">Size giày</label>
+                        <select class="form-select" id="size" name="size" required>
+                            <option value="">Chọn size</option>
+                            @foreach (var size in product.Sizes)
+                            {
+                                <option value="@size.Size" data-stock="@size.Stock">@size.Size · Còn @size.Stock</option>
+                            }
+                        </select>
+                    </div>
+                    <div><label class="form-label" for="quantity">Số lượng</label>
+                        <input class="form-control" type="number" id="quantity" name="quantity" min="1" value="1" required /></div>
+                    <button class="btn btn-brand" type="submit"><partial name="_Icon" model='"bag"' /> Thêm vào giỏ</button>
+                </form>
+            }
+            else
+            {
+                <p class="status-pill stock-unavailable">Hết hàng</p>
+            }
+        </div>
+    </article>
+    @if (Model.Related.Count > 0)
+    {
+        <section class="catalog-section" aria-labelledby="related-title">
+            <div class="section-heading"><h2 id="related-title">Sản phẩm liên quan</h2></div>
+            <div class="product-grid">
+                @foreach (var item in Model.Related)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </section>
+    }
+</div>

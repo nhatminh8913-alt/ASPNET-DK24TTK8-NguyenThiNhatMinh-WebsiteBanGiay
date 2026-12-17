@@ -1,0 +1,25 @@
+@model CategoryEditor
+@{
+    var action = Model.CategoryId == 0 ? "Create" : "Edit";
+    ViewData["Title"] = Model.CategoryId == 0 ? "Thêm danh mục" : "Sửa danh mục";
+}
+<div class="admin-title"><h1>@ViewData["Title"]</h1></div>
+<form asp-action="@action" asp-route-id="@(Model.CategoryId == 0 ? null : Model.CategoryId)" method="post" class="form-panel editor-panel">
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="CategoryName"></label>
+        <input class="form-control" asp-for="CategoryName" />
+        <span class="field-error" asp-validation-for="CategoryName"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Description"></label>
+        <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+        <span class="field-error" asp-validation-for="Description"></span>
+    </div>
+    <div class="form-check mb-4">
+        <input class="form-check-input" asp-for="IsActive" />
+        <label class="form-check-label" asp-for="IsActive"></label>
+    </div>
+    <div class="d-flex gap-2"><button class="btn btn-brand" type="submit">Lưu danh mục</button><a class="btn btn-outline-dark" asp-action="Index">Quay lại</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

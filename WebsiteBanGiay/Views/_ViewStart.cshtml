@@ -1,0 +1,5 @@
+@{
+    ViewData["StoreName"] = "Sneakers";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    Layout = controller?.StartsWith("Admin", StringComparison.Ordinal) == true ? "_AdminLayout" : "_Layout";
+}

@@ -1,0 +1,20 @@
+@model bool
+@{
+    var storeName = ViewData["StoreName"] as string;
+    var controller = Model ? "AdminDashboard" : "Home";
+    var label = Model ? $"Quản trị {storeName}, tổng quan" : $"{storeName}, trang chủ";
+}
+<a class="wordmark" asp-controller="@controller" asp-action="Index" aria-label="@label">
+    <svg class="wordmark-mark" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path class="wordmark-badge" d="M14 2h23l9 9v23L34 46H11l-9-9V14Z" />
+        <path class="wordmark-monogram" d="M36 12H21c-5 0-9.1 3.3-10 7.4-.8 3.7 1.4 6.4 5.4 7.6l9.1 2.5c1.7.5 2.4 1.2 2.2 2.3-.2 1.3-1.5 2.2-3.4 2.2H12l-4 4.5h16.5c5.8 0 10.3-3.6 11.2-8.1.8-4-1.6-6.7-5.6-7.8l-9-2.5c-1.6-.4-2.2-1.1-2-2 .2-1.2 1.3-1.9 2.9-1.9h10.4Z" />
+        <path class="wordmark-stripes" d="M38 10h4l-5 6h-4Zm-29 20h4l-3.5 4H5.5Z" />
+    </svg>
+    <span>
+        <span class="wordmark-name">@storeName</span>
+        @if (Model)
+        {
+            <small>Quản trị cửa hàng</small>
+        }
+    </span>
+</a>

@@ -1,0 +1,25 @@
+@{
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+}
+@if (success is not null || error is not null)
+{
+    <div class="notification-stack">
+        @if (success is not null)
+        {
+            <div class="shop-notification shop-notification-success" data-auto-dismiss role="status">
+                <span class="notification-icon"><partial name="_Icon" model='"check"' /></span>
+                <span>@success</span>
+                <button type="button" data-dismiss-notification aria-label="Đóng thông báo">×</button>
+            </div>
+        }
+        @if (error is not null)
+        {
+            <div class="shop-notification shop-notification-error" data-auto-dismiss role="alert">
+                <span class="notification-icon" aria-hidden="true">!</span>
+                <span>@error</span>
+                <button type="button" data-dismiss-notification aria-label="Đóng thông báo">×</button>
+            </div>
+        }
+    </div>
+}

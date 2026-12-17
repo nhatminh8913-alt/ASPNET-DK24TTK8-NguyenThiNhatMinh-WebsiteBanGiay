@@ -1,0 +1,31 @@
+@model AdminUserList
+@{
+    ViewData["Title"] = "Khách hàng";
+}
+<div class="admin-title"><h1>Khách hàng</h1></div>
+<form asp-action="Index" method="get" class="filter-bar row g-3 align-items-end">
+    <div class="col-md-6"><label for="q" class="form-label">Tên hoặc email khách hàng</label><input class="form-control" type="search" id="q" name="q" value="@Model.Q" /></div>
+    <div class="col-md-3"><button class="btn btn-brand" type="submit">Tìm khách hàng</button></div>
+</form>
+<p class="result-count">@Model.Paging.TotalItems khách hàng</p>
+@if (Model.Users.Count == 0)
+{
+    <div class="empty-state">Không tìm thấy khách hàng phù hợp.</div>
+}
+else
+{
+    <div class="table-panel table-responsive" role="region" tabindex="0" aria-label="@ViewData["Title"]">
+        <table class="table responsive-table align-middle mb-0" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Họ và tên</th><th scope="col" role="columnheader">Email</th><th scope="col" role="columnheader">Điện thoại</th><th scope="col" role="columnheader">Trạng thái</th></tr></thead>
+            <tbody role="rowgroup">
+            @foreach (var user in Model.Users)
+            {
+                <tr role="row"><th scope="row" role="rowheader" class="table-primary-cell">@user.FullName</th><td role="cell" class="table-wide-cell"><span class="table-cell-label" aria-hidden="true">Email</span>@user.Email</td><td role="cell"><span class="table-cell-label" aria-hidden="true">Điện thoại</span>@user.Phone</td>
+                    <td role="cell"><span class="table-cell-label" aria-hidden="true">Trạng thái</span>@(user.IsActive ? "Đang hoạt động" : "Không hoạt động")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pagination" model="Model.Paging" />
+}

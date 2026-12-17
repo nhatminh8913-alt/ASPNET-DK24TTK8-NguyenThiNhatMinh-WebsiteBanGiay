@@ -1,0 +1,60 @@
+@model IReadOnlyList<CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+<div class="page-band"><div class="container"><h1>Giỏ hàng</h1></div></div>
+<div class="container content-section">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <partial name="_Icon" model='"bag"' />
+            <h2>Giỏ hàng đang trống</h2>
+            <a class="btn btn-brand" asp-controller="Product" asp-action="Index">Xem sản phẩm</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <div class="table-responsive table-panel" role="region" tabindex="0" aria-label="Sản phẩm trong giỏ hàng">
+                <table class="table responsive-table cart-table align-middle mb-0" role="table" aria-label="Sản phẩm trong giỏ hàng">
+                    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Sản phẩm</th><th scope="col" role="columnheader">Đơn giá</th><th scope="col" role="columnheader">Số lượng</th><th scope="col" role="columnheader">Thành tiền</th><th scope="col" role="columnheader">Thao tác</th></tr></thead>
+                    <tbody role="rowgroup">
+                    @foreach (var item in Model)
+                    {
+                        <tr role="row">
+                            <td class="cart-product" role="cell"><div class="table-product">
+                                <img src="@Url.Content(ProductImages.ContentPath(item.ImageUrl))" width="64" height="54" alt="" />
+                                <div><a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId">@item.ProductName</a><div class="subtle">Size @item.Size</div></div>
+                            </div></td>
+                            <td class="cart-unit" role="cell"><span class="table-cell-label" aria-hidden="true">Đơn giá</span>@ShopText.Money(item.UnitPrice)</td>
+                            <td class="cart-quantity" role="cell">
+                                <span class="table-cell-label" aria-hidden="true">Số lượng</span>
+                                <form asp-action="Update" method="post" class="d-flex gap-2 align-items-center">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="size" value="@item.Size" />
+                                    <input class="form-control form-control-sm qty-input" name="quantity" type="number" min="1" value="@item.Quantity" required aria-label="Số lượng @item.ProductName size @item.Size" />
+                                    <button class="btn btn-sm btn-outline-dark text-nowrap" type="submit">Cập nhật</button>
+                                </form>
+                            </td>
+                            <td class="cart-amount fw-semibold" role="cell"><span class="table-cell-label" aria-hidden="true">Thành tiền</span>@ShopText.Money(item.Total)</td>
+                            <td class="cart-remove" role="cell">
+                                <form asp-action="Remove" method="post">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="size" value="@item.Size" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Xóa @item.ProductName size @item.Size">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <aside class="form-panel order-totals">
+                <h2 class="h5">Tóm tắt giỏ hàng</h2>
+                <p class="cart-total"><span>Tổng cộng</span> <strong>@ShopText.Money(Model.Sum(i => i.Total))</strong></p>
+                <a class="btn btn-brand w-100" asp-controller="Order" asp-action="Checkout">Đặt hàng <partial name="_Icon" model='"arrow"' /></a>
+            </aside>
+        </div>
+        <a class="text-link mt-4" asp-controller="Product" asp-action="Index">Tiếp tục mua sắm <partial name="_Icon" model='"arrow"' /></a>
+    }
+</div>

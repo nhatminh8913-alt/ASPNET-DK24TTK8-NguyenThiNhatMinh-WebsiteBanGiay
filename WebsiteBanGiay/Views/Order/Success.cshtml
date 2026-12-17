@@ -1,0 +1,13 @@
+@model Order
+@{
+    ViewData["Title"] = "Đã nhận đơn hàng";
+}
+<div class="container content-section">
+    <div class="empty-state">
+        <p class="eyebrow">Đơn hàng #@Model.OrderId</p>
+        <h1>Cảm ơn bạn đã đặt hàng!</h1>
+        <p>Cửa hàng đã nhận đơn trị giá <strong>@ShopText.Money(Model.TotalAmount)</strong>.</p>
+        <a class="btn btn-brand" asp-action="Details" asp-route-id="@Model.OrderId">Xem chi tiết đơn</a>
+        <a class="btn btn-outline-dark" asp-controller="Product" asp-action="Index">Tiếp tục mua sắm</a>
+    </div>
+</div>

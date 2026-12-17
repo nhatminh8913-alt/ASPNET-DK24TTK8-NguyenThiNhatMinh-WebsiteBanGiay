@@ -1,0 +1,53 @@
+@model AdminProductList
+@{
+    ViewData["Title"] = "Sản phẩm";
+}
+<div class="admin-title section-heading">
+    <div><h1>Sản phẩm</h1></div>
+    <a class="btn btn-brand" asp-action="Create">Thêm sản phẩm</a>
+</div>
+<form asp-action="Index" method="get" class="filter-bar row g-3 align-items-end">
+    <div class="col-md-5"><label for="q" class="form-label">Tên sản phẩm</label><input class="form-control" type="search" id="q" name="q" value="@Model.Q" /></div>
+    <div class="col-md-4">
+        <label for="categoryId" class="form-label">Danh mục</label>
+        <select class="form-select" id="categoryId" name="categoryId">
+            <option value="">Tất cả</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.CategoryId" selected="@(category.CategoryId == Model.CategoryId)">@category.CategoryName</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-brand" type="submit">Lọc sản phẩm</button></div>
+</form>
+<p class="result-count">@Model.Paging.TotalItems sản phẩm</p>
+@if (Model.Products.Count == 0)
+{
+    <div class="empty-state">Không tìm thấy sản phẩm phù hợp.</div>
+}
+else
+{
+    <div class="table-panel table-responsive" role="region" tabindex="0" aria-label="@ViewData["Title"]">
+        <table class="table responsive-table align-middle mb-0" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Sản phẩm</th><th scope="col" role="columnheader">Danh mục</th><th scope="col" role="columnheader">Giá bán</th><th scope="col" role="columnheader">Hiển thị</th><th scope="col" role="columnheader">Thao tác</th></tr></thead>
+            <tbody role="rowgroup">
+            @foreach (var product in Model.Products)
+            {
+                <tr role="row">
+                    <th scope="row" role="rowheader" class="table-primary-cell"><div class="table-product"><img src="@Url.Content(ProductImages.ContentPath(product.ImageUrl))" alt="" width="64" height="54" /> @product.ProductName</div></th>
+                    <td role="cell"><span class="table-cell-label" aria-hidden="true">Danh mục</span>@product.Category.CategoryName</td>
+                    <td role="cell"><span class="table-cell-label" aria-hidden="true">Giá bán</span>@ShopText.Money(product.CurrentPrice)</td>
+                    <td role="cell"><span class="table-cell-label" aria-hidden="true">Hiển thị</span>@(product.IsActive && product.Category.IsActive ? "Đang hiển thị" : "Đã ẩn")</td>
+                    <td role="cell" class="table-actions"><div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-dark" asp-action="Edit" asp-route-id="@product.ProductId">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@product.ProductId" method="post" data-confirm="Xóa sản phẩm này? Sản phẩm đã có trong đơn hàng sẽ được ẩn.">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                        </form>
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pagination" model="Model.Paging" />
+}

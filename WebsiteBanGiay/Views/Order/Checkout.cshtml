@@ -1,0 +1,62 @@
+@model CheckoutModel
+@{
+    ViewData["Title"] = "Đặt hàng";
+}
+<div class="page-band"><div class="container"><h1>Đặt hàng</h1></div></div>
+<div class="container content-section">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form asp-action="Checkout" method="post" class="form-panel">
+                <h2 class="h4 mb-4">Thông tin giao hàng</h2>
+                <input type="hidden" asp-for="CheckoutToken" />
+                <div asp-validation-summary="ModelOnly" class="field-error"></div>
+                <span asp-validation-for="CheckoutToken" class="field-error"></span>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="ReceiverName"></label>
+                    <input class="form-control" asp-for="ReceiverName" autocomplete="shipping name" />
+                    <span class="field-error" asp-validation-for="ReceiverName"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="ReceiverPhone"></label>
+                    <input class="form-control" asp-for="ReceiverPhone" type="tel" autocomplete="shipping tel" />
+                    <span class="field-error" asp-validation-for="ReceiverPhone"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="ShippingAddress"></label>
+                    <input class="form-control" asp-for="ShippingAddress" autocomplete="shipping street-address" />
+                    <span class="field-error" asp-validation-for="ShippingAddress"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Note"></label>
+                    <textarea class="form-control" asp-for="Note" rows="2"></textarea>
+                    <span class="field-error" asp-validation-for="Note"></span>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" asp-for="PaymentMethod"></label>
+                    <select class="form-select" asp-for="PaymentMethod">
+                        <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                        <option value="BankTransfer">Chuyển khoản</option>
+                    </select>
+                    <div class="form-text">Đơn chuyển khoản sẽ được cửa hàng xác nhận thủ công.</div>
+                    <span class="field-error" asp-validation-for="PaymentMethod"></span>
+                </div>
+                <button class="btn btn-brand" type="submit">Xác nhận đặt hàng <partial name="_Icon" model='"arrow"' /></button>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <aside class="form-panel order-totals">
+                <h2 class="h4 mb-3">Đơn hàng của bạn</h2>
+                <ul class="order-summary">
+                    @foreach (var item in Model.Items)
+                    {
+                        <li><div>@item.ProductName <small>Size @item.Size · SL @item.Quantity</small></div>
+                            <strong>@ShopText.Money(item.Total)</strong></li>
+                    }
+                </ul>
+                <div class="d-flex justify-content-between gap-2 fw-bold">Tổng cộng <span class="brand-color">@ShopText.Money(Model.Items.Sum(i => i.Total))</span></div>
+                <a class="text-link mt-3" asp-controller="Cart" asp-action="Index">Sửa giỏ hàng</a>
+            </aside>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

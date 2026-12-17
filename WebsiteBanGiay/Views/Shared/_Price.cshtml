@@ -1,0 +1,8 @@
+@model Product
+<div class="product-price">
+    <strong>@ShopText.Money(Model.CurrentPrice)</strong>
+    @if (Model.SalePrice.HasValue)
+    {
+        <del>@ShopText.Money(Model.Price)</del>
+    }
+</div>

@@ -1,0 +1,83 @@
+@inject CartService Cart
+@{
+    var cartCount = Cart.Read().Sum(i => (long)i.Quantity);
+    var route = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var onSale = route == "Product" && Context.Request.Query["priceRange"] == "sale";
+    var onHome = route == "Home" && action == "Index";
+    var onCatalog = route == "Product" && !onSale;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head><partial name="_Head" model='ViewData["StoreName"]' /></head>
+<body class="store-body">
+    <a class="visually-hidden-focusable skip-link" href="#main">Đến nội dung chính</a>
+    <header class="store-header">
+        <div class="container store-header-inner">
+            <partial name="_Wordmark" model="@(false)" />
+            <nav class="store-nav" aria-label="Điều hướng chính">
+                <a asp-controller="Home" asp-action="Index" aria-current="@(onHome ? "page" : null)">Trang chủ</a>
+                <a asp-controller="Product" asp-action="Index" aria-current="@(onCatalog ? "page" : null)">Cửa hàng</a>
+                <a asp-controller="Product" asp-action="Index" asp-route-priceRange="sale" aria-current="@(onSale ? "page" : null)">Khuyến mãi</a>
+            </nav>
+            <form class="header-search" asp-controller="Product" asp-action="Index" method="get" role="search">
+                <input name="q" type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" />
+                <button type="submit" aria-label="Tìm kiếm"><partial name="_Icon" model='"search"' /></button>
+            </form>
+            <div class="header-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="dropdown">
+                        <button class="header-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
+                            <partial name="_Icon" model='"user"' />
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <span class="dropdown-header">@User.Identity.Name</span>
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <a class="dropdown-item" asp-controller="AdminDashboard" asp-action="Index">Trang quản trị</a>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="AdminProfile">Hồ sơ quản trị</a>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="AdminChangePassword">Đổi mật khẩu</a>
+                            }
+                            else
+                            {
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">Thông tin cá nhân</a>
+                                <a class="dropdown-item" asp-controller="Order" asp-action="History">Đơn hàng của tôi</a>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Đổi mật khẩu</a>
+                            }
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button class="dropdown-item" type="submit">Đăng xuất</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a class="header-action" asp-controller="Account" asp-action="Login" aria-label="Đăng nhập">
+                        <partial name="_Icon" model='"user"' />
+                    </a>
+                }
+                <a class="header-action cart-action" asp-controller="Cart" asp-action="Index" aria-label="Giỏ hàng, @cartCount sản phẩm">
+                    <partial name="_Icon" model='"bag"' />
+                    <span class="cart-count" aria-hidden="true">@cartCount</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    <partial name="_Notifications" />
+    <main id="main" class="store-main">@RenderBody()</main>
+    <footer class="store-footer">
+        <div class="container footer-inner">
+            <partial name="_Wordmark" model="@(false)" />
+            <nav aria-label="Điều hướng cuối trang">
+                <a asp-controller="Product" asp-action="Index">Cửa hàng</a>
+                <a asp-controller="Product" asp-action="Index" asp-route-priceRange="sale">Khuyến mãi</a>
+                <a asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
+                <a asp-controller="Account" asp-action="Login">Tài khoản</a>
+            </nav>
+        </div>
+    </footer>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

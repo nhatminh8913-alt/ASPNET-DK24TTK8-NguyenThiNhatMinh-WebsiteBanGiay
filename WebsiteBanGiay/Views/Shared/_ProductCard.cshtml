@@ -1,0 +1,21 @@
+@model Product
+<article class="product-card">
+    <a class="product-card-link" asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId">
+        <div class="product-photo">
+            <img src="@Url.Content(ProductImages.ContentPath(Model.ImageUrl))" alt="" loading="lazy" width="320" height="240" />
+            @if (Model.SalePrice.HasValue)
+            {
+                <span class="sale-label">Ưu đãi</span>
+            }
+            <span class="product-card-arrow"><partial name="_Icon" model='"arrow"' /></span>
+        </div>
+        <div class="product-copy">
+            @if (!string.IsNullOrWhiteSpace(Model.Brand))
+            {
+                <p class="product-brand">@Model.Brand</p>
+            }
+            <h3>@Model.ProductName</h3>
+            <partial name="_Price" model="Model" />
+        </div>
+    </a>
+</article>
